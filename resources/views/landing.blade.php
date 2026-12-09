@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="no-js">
 <head>
     <meta charset="utf-8">
+    <script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ config('banua.nama') }} - Sewa Mobil Banjarmasin</title>
 

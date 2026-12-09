@@ -21,16 +21,11 @@
   --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
 
   /* Ukuran huruf: naik halus dari lebar 360 px ke 1280 px */
-  --fs-h1: clamp(2.25rem, 1.663rem + 2.609vw, 3.75rem);
-  /* 36 -> 60 px */
-  --fs-h2: clamp(1.75rem, 1.457rem + 1.304vw, 2.5rem);
-  /* 28 -> 40 px */
-  --fs-h3: clamp(1.125rem, 1.076rem + 0.217vw, 1.25rem);
-  /* 18 -> 20 px */
-  --fs-body: clamp(1rem, 0.976rem + 0.109vw, 1.0625rem);
-  /* 16 -> 17 px */
-  --fs-small: 0.875rem;
-  /* 14 px */
+  --fs-h1: clamp(2.25rem, 1.663rem + 2.609vw, 3.75rem);   /* 36 -> 60 px */
+  --fs-h2: clamp(1.75rem, 1.457rem + 1.304vw, 2.5rem);    /* 28 -> 40 px */
+  --fs-h3: clamp(1.125rem, 1.076rem + 0.217vw, 1.25rem);  /* 18 -> 20 px */
+  --fs-body: clamp(1rem, 0.976rem + 0.109vw, 1.0625rem);  /* 16 -> 17 px */
+  --fs-small: 0.875rem;                                   /* 14 px */
 
   /* Skala jarak */
   --space-1: 4px;
@@ -43,10 +38,8 @@
   --space-8: 64px;
   --space-9: 96px;
 
-  --section-y: var(--space-8);
-  /* 64 px di HP, 96 px di desktop */
-  --container-x: 40px;
-  /* total gutter: 20 px per sisi di HP */
+  --section-y: var(--space-8);        /* 64 px di HP, 96 px di desktop */
+  --container-x: 40px;                /* total gutter: 20 px per sisi di HP */
 
   /* Sudut */
   --radius-card: 16px;
@@ -79,8 +72,7 @@
 @media (min-width: 992px) {
   :root {
     --section-y: var(--space-9);
-    --container-x: 64px;
-    /* 32 px per sisi di desktop */
+    --container-x: 64px;              /* 32 px per sisi di desktop */
   }
 }
 
@@ -278,13 +270,11 @@ section[id] {
 }
 
 [data-anim="fade-left"] {
-  transform: translateX(-24px);
-  /* masuk dari kiri */
+  transform: translateX(-24px); /* masuk dari kiri */
 }
 
 [data-anim="fade-right"] {
-  transform: translateX(24px);
-  /* masuk dari kanan */
+  transform: translateX(24px); /* masuk dari kanan */
 }
 
 [data-anim="scale-in"] {
@@ -293,8 +283,7 @@ section[id] {
 
 [data-anim="clip-reveal"] {
   opacity: 1;
-  clip-path: inset(0 100% 0 0);
-  /* tertutup, terbuka dari kiri ke kanan */
+  clip-path: inset(0 100% 0 0); /* tertutup, terbuka dari kiri ke kanan */
 }
 
 /* Keadaan tampil */
@@ -337,7 +326,6 @@ section[id] {
 
 /* Kurangi gerakan: matikan semua animasi, elemen langsung tampil */
 @media (prefers-reduced-motion: reduce) {
-
   [data-anim],
   [data-anim]::after {
     opacity: 1 !important;
@@ -350,5 +338,263 @@ section[id] {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Navbar - DESIGN.md bagian 5
+   Sticky 72 px, menyatu dengan hero di puncak halaman (margin negatif),
+   putih dengan bayangan setelah scroll > 40 px (kelas .is-scrolled).
+   --bd-fg = warna logo dan ikon hamburger:
+   - HP di puncak: putih, karena seluruh lebar ada di atas blok teal hero
+   - desktop di puncak: teal, karena logo ada di sisi kiri yang putih
+   ========================================================================== */
+
+.bd-navbar {
+  --bd-fg: var(--white);
+  --bs-navbar-color: var(--teal-700);
+  --bs-navbar-hover-color: var(--teal-900);
+  --bs-navbar-active-color: var(--teal-700);
+  --bs-navbar-nav-link-padding-x: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  height: 72px;
+  margin-bottom: -72px;
+  padding: 0;
+  animation: bd-nav-in 600ms var(--ease-in) both;
+}
+
+@media (min-width: 992px) {
+  .bd-navbar {
+    --bd-fg: var(--teal-700);
+  }
+}
+
+.bd-navbar.is-scrolled {
+  --bd-fg: var(--teal-700);
+}
+
+@keyframes bd-nav-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Latar putih ada di lapisan sendiri supaya yang dianimasikan hanya opacity */
+.bd-navbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--white);
+  box-shadow: 0 4px 16px rgba(15, 76, 92, 0.08);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.bd-navbar.is-scrolled::before {
+  opacity: 1;
+}
+
+.bd-navbar > .container {
+  flex-wrap: nowrap;
+  height: 72px;
+}
+
+/* Logo teks */
+.bd-logo {
+  --bs-navbar-brand-color: var(--bd-fg);
+  --bs-navbar-brand-hover-color: var(--bd-fg);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: 0;
+  padding: 0;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.bd-logo-banua {
+  font-weight: 800;
+}
+
+/* Tombol hamburger: target sentuh 44 px, ikon berwarna --bd-fg lewat mask */
+.bd-navbar .navbar-toggler {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--bd-fg);
+}
+
+/* Menyembunyikan di desktop harus menang atas display di atas */
+@media (min-width: 992px) {
+  .bd-navbar .navbar-toggler {
+    display: none;
+  }
+}
+
+.bd-navbar .navbar-toggler:focus {
+  box-shadow: none; /* cincin bawaan Bootstrap berwarna teks; diganti amber di bawah */
+}
+
+.bd-navbar .navbar-toggler:focus-visible {
+  box-shadow: 0 0 0 2px var(--amber-500);
+}
+
+.bd-navbar .navbar-toggler-icon {
+  width: 24px;
+  height: 24px;
+  background-image: none;
+  background-color: var(--bd-fg);
+  -webkit-mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3e%3cpath d='M4 7h16M4 12h16M4 17h16'/%3e%3c/svg%3e") center / 100% no-repeat;
+  mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3e%3cpath d='M4 7h16M4 12h16M4 17h16'/%3e%3c/svg%3e") center / 100% no-repeat;
+}
+
+/* Tautan menu dengan garis amber untuk section yang sedang tampil */
+.bd-navbar .navbar-nav {
+  --bs-nav-link-padding-y: 12px;
+}
+
+.bd-navbar .nav-link {
+  position: relative;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.bd-navbar .nav-link::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 6px;
+  height: 3px;
+  border-radius: 2px;
+  background-color: var(--amber-500);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 200ms ease-out;
+}
+
+.bd-navbar .nav-link.active::after {
+  transform: scaleX(1);
+}
+
+/* HP dan tablet: menu turun sebagai kartu. Posisinya absolut supaya tinggi
+   navbar tetap 72 px dan isi halaman tidak bergeser saat menu dibuka. */
+@media (max-width: 991.98px) {
+  .bd-navbar .navbar-collapse {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: calc(var(--container-x) / 2);
+    right: calc(var(--container-x) / 2);
+  }
+
+  .bd-menu-panel {
+    padding: var(--space-2) var(--space-4) var(--space-4);
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .bd-navbar .navbar-nav {
+    --bs-nav-link-padding-x: 4px;
+  }
+
+  .bd-navbar .nav-link::after {
+    left: 4px;
+    right: auto;
+    width: 32px;
+  }
+
+  .bd-menu-panel .btn {
+    width: 100%;
+    margin-top: var(--space-3);
+  }
+}
+
+/* Desktop di puncak halaman: blok teal hero hanya menutupi sisi kanan, jadi
+   deretan menu bisa jatuh di perbatasan putih/teal. Grup menu diberi latar
+   putih tipis supaya selalu terbaca; hilang setelah scroll (navbar sudah putih). */
+@media (min-width: 992px) {
+  .bd-navbar .navbar-nav {
+    position: relative;
+    padding-inline: var(--space-2);
+  }
+
+  .bd-navbar .navbar-nav::before {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+    border-radius: var(--radius-pill);
+    background-color: rgba(255, 255, 255, 0.92);
+    opacity: 1;
+    transition: opacity 200ms ease-out;
+  }
+
+  .bd-navbar.is-scrolled .navbar-nav::before {
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   Tombol WhatsApp melayang - lingkaran 56 px, kanan bawah, jarak 20 px
+   ========================================================================== */
+
+.bd-wa-float {
+  --wa-green: #25d366;
+  position: fixed;
+  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 1040;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: var(--wa-green);
+  color: var(--white);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  transition: transform 200ms ease-out;
+}
+
+.bd-wa-float:hover {
+  color: var(--white);
+  transform: translateY(-2px) scale(1.05);
+}
+
+/* Lingkaran meluas, sekali tiap 5 detik */
+.bd-wa-float::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background-color: var(--wa-green);
+  opacity: 0;
+  animation: bd-wa-pulse 5s ease-out infinite;
+}
+
+@keyframes bd-wa-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  16%,
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
   }
 }

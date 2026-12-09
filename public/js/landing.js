@@ -1,6 +1,5 @@
 // Banua Drive - landing.js (tanpa library)
 // Langkah berikutnya menambah modul sendiri di bawah ini:
-// langkah 3: navbar (is-scrolled, menu aktif, tutup dengan Esc)
 // langkah 5: paralaks hero
 // langkah 7: hitung harga (data-count)
 // langkah 8: garis rute (getTotalLength)
@@ -9,55 +8,162 @@
 // Kelas is-visible DITAMBAH saat elemen masuk dan DILEPAS saat keluar layar,
 // jadi animasi berulang ketika scroll ke bawah maupun kembali ke atas.
 (function () {
-    'use strict';
+  'use strict';
 
-    var SHOW_AT = 0.2; // ambang tampil (20% elemen terlihat)
-    var items = document.querySelectorAll('[data-anim]');
-    if (!items.length) return;
+  var SHOW_AT = 0.2; // ambang tampil (20% elemen terlihat)
+  var items = document.querySelectorAll('[data-anim]');
+  if (!items.length) return;
 
-    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    function showAll() {
-        items.forEach(function (el) {
-            el.classList.add('is-visible');
-        });
-    }
-
-    // Kurangi gerakan, atau browser terlalu lama: semua langsung tampil.
-    if (reduced.matches || !('IntersectionObserver' in window)) {
-        showAll();
-        return;
-    }
-
-    // Ambang [0, 0.2]: tampil saat >= 20% terlihat, dilepas hanya saat benar-benar
-    // keluar layar. Di antaranya kelas dibiarkan, supaya tidak berkedip di tepi.
-    var observer = new IntersectionObserver(
-        function (entries) {
-            entries.forEach(function (entry) {
-                if (entry.intersectionRatio >= SHOW_AT - 0.01) {
-                    entry.target.classList.add('is-visible');
-                } else if (!entry.isIntersecting) {
-                    entry.target.classList.remove('is-visible');
-                }
-            });
-        },
-        { threshold: [0, SHOW_AT] }
-    );
-
+  function showAll() {
     items.forEach(function (el) {
-        observer.observe(el);
+      el.classList.add('is-visible');
+    });
+  }
+
+  // Kurangi gerakan, atau browser terlalu lama: semua langsung tampil.
+  if (reduced.matches || !('IntersectionObserver' in window)) {
+    showAll();
+    return;
+  }
+
+  // Ambang [0, 0.2]: tampil saat >= 20% terlihat, dilepas hanya saat benar-benar
+  // keluar layar. Di antaranya kelas dibiarkan, supaya tidak berkedip di tepi.
+  var observer = new IntersectionObserver(
+    function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.intersectionRatio >= SHOW_AT - 0.01) {
+          entry.target.classList.add('is-visible');
+        } else if (!entry.isIntersecting) {
+          entry.target.classList.remove('is-visible');
+        }
+      });
+    },
+    { threshold: [0, SHOW_AT] }
+  );
+
+  items.forEach(function (el) {
+    observer.observe(el);
+  });
+
+  // Pengguna menyalakan "kurangi gerakan" saat halaman terbuka.
+  function onReducedChange(e) {
+    if (e.matches) {
+      observer.disconnect();
+      showAll();
+    }
+  }
+  if (reduced.addEventListener) {
+    reduced.addEventListener('change', onReducedChange);
+  } else if (reduced.addListener) {
+    reduced.addListener(onReducedChange); // Safari lama
+  }
+})();
+
+// ---------- Navbar ----------
+// 1) kelas is-scrolled setelah scroll > 40 px (dibatasi requestAnimationFrame)
+// 2) menu aktif mengikuti section yang sedang tampil (IntersectionObserver)
+// 3) menu HP: tutup dengan Esc dan saat tautan diklik (bootstrap.Collapse)
+(function () {
+  'use strict';
+
+  var nav = document.getElementById('bd-navbar');
+  if (!nav) return;
+
+  var links = Array.prototype.slice.call(nav.querySelectorAll('.nav-link[href^="#"]'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+
+  // Section yang tidak punya menu sendiri ikut menyalakan menu terdekat.
+  var SECTION_TO_LINK = { keunggulan: 'beranda' };
+
+  var current = 'beranda'; // menurut observer
+  var atBottom = false; // di dasar halaman, footer pendek tidak pernah sampai garis amati
+
+  function render() {
+    var id = atBottom ? 'kontak' : current;
+    links.forEach(function (a) {
+      var on = a.getAttribute('href') === '#' + id;
+      a.classList.toggle('active', on);
+      if (on) {
+        a.setAttribute('aria-current', 'location');
+      } else {
+        a.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  // --- is-scrolled ---
+  var ticking = false;
+
+  function onScroll() {
+    ticking = false;
+    nav.classList.toggle('is-scrolled', window.scrollY > 40);
+    atBottom =
+      window.scrollY > 0 &&
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    render();
+  }
+
+  window.addEventListener(
+    'scroll',
+    function () {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(onScroll);
+      }
+    },
+    { passive: true }
+  );
+  onScroll();
+
+  // --- menu aktif ---
+  // Garis amati setebal 1% di 45% tinggi layar: section yang memotong garis itu aktif.
+  if ('IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            current = SECTION_TO_LINK[entry.target.id] || entry.target.id;
+          }
+        });
+        render();
+      },
+      { rootMargin: '-45% 0px -54% 0px', threshold: 0 }
+    );
+    sections.forEach(function (s) {
+      spy.observe(s);
+    });
+  }
+
+  // --- menu HP ---
+  var menu = document.getElementById('bd-menu');
+  var toggler = nav.querySelector('.navbar-toggler');
+
+  if (menu && toggler && window.bootstrap) {
+    var collapse = window.bootstrap.Collapse.getOrCreateInstance(menu, { toggle: false });
+
+    var closeMenu = function () {
+      if (menu.classList.contains('show')) collapse.hide();
+    };
+
+    Array.prototype.forEach.call(menu.querySelectorAll('a'), function (a) {
+      a.addEventListener('click', closeMenu);
     });
 
-    // Pengguna menyalakan "kurangi gerakan" saat halaman terbuka.
-    function onReducedChange(e) {
-        if (e.matches) {
-            observer.disconnect();
-            showAll();
-        }
-    }
-    if (reduced.addEventListener) {
-        reduced.addEventListener('change', onReducedChange);
-    } else if (reduced.addListener) {
-        reduced.addListener(onReducedChange); // Safari lama
-    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && menu.classList.contains('show')) {
+        collapse.hide();
+        toggler.focus();
+      }
+    });
+
+    // aria-expanded diurus Bootstrap; label ikut berganti.
+    menu.addEventListener('show.bs.collapse', function () {
+      toggler.setAttribute('aria-label', 'Tutup menu');
+    });
+    menu.addEventListener('hide.bs.collapse', function () {
+      toggler.setAttribute('aria-label', 'Buka menu');
+    });
+  }
 })();

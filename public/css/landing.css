@@ -598,3 +598,177 @@ section[id] {
     opacity: 0;
   }
 }
+
+/* ==========================================================================
+   Hero - DESIGN.md bagian 5 (statis; animasinya di langkah 5)
+   Lapisan dari belakang ke depan:
+   latar putih > BANUA samar > blok teal > mobil + bayangan > teks dan tombol.
+   - HP dan tablet (di bawah 992 px): ditumpuk. Panggung (blok teal + mobil)
+     di atas, teks di bawah mobil. Blok teal berada di dalam panggung dan
+     tingginya mengikuti mobil, jadi mobil selalu menimpa batas bawahnya.
+   - Desktop (992 px ke atas): panggung dilebur (display: contents) dan blok
+     teal serta mobil diposisikan absolut terhadap hero.
+   ========================================================================== */
+
+.bd-hero {
+  --nav-h: 72px;
+  --hero-h: max(640px, 100vh);
+  position: relative;
+  isolation: isolate;
+  min-height: var(--hero-h);
+  overflow: hidden;
+  background-color: var(--white);
+}
+
+@supports (height: 100svh) {
+  .bd-hero {
+    --hero-h: max(640px, 100svh);
+  }
+}
+
+/* Huruf besar samar di belakang teks */
+.bd-hero-word {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  bottom: var(--space-2);
+  display: flex;
+  justify-content: center;
+  font-size: 26vw;
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  color: var(--teal-50);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Panggung: blok teal + mobil */
+.bd-hero-stage {
+  position: relative;
+  z-index: 1;
+  padding-top: calc(var(--nav-h) + var(--space-4));
+  padding-bottom: var(--space-2);
+}
+
+.bd-hero-block {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 28%;
+  background-color: var(--teal-700);
+}
+
+.bd-hero-car {
+  --car-w: min(110%, 760px);
+  position: relative;
+  z-index: 2;
+  width: var(--car-w);
+  margin-left: calc((100% - var(--car-w)) / 2);
+}
+
+.bd-hero-car img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Bayangan elips lembut di bawah roda */
+.bd-hero-shadow {
+  position: absolute;
+  z-index: -1;
+  left: 6%;
+  right: 6%;
+  bottom: -4%;
+  height: 8%;
+  min-height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(11, 54, 64, 0.45), rgba(11, 54, 64, 0));
+  filter: blur(6px);
+}
+
+/* Teks dan tombol */
+.bd-hero-inner {
+  position: relative;
+  z-index: 3;
+  padding-block: var(--space-5) var(--space-7);
+}
+
+.bd-hero-badge {
+  padding-block: 6px;
+  line-height: 1.35;
+  white-space: normal;
+  text-align: left;
+}
+
+.bd-hero-title {
+  margin: var(--space-4) 0 var(--space-3);
+}
+
+.bd-hero-sub {
+  max-width: 32em;
+  margin-bottom: var(--space-5);
+}
+
+.bd-hero-info {
+  margin: var(--space-4) 0 0;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+@media (min-width: 992px) {
+  .bd-hero-stage {
+    display: contents;
+  }
+
+  /* Blok teal: kanan, menempel tepi atas kanan, lebar 48%, tinggi 85% */
+  .bd-hero-block {
+    z-index: 1;
+    top: 0;
+    right: 0;
+    left: auto;
+    bottom: auto;
+    width: 48%;
+    height: 85%;
+  }
+
+  /* Mobil: lebar 58% layar (maks 860 px), bawah sejajar bawah blok (100% - 85%),
+     bagian kiri keluar dari tepi kiri blok (blok mulai di 52%) */
+  .bd-hero-car {
+    --car-w: min(58vw, 860px);
+    position: absolute;
+    right: 2%;
+    bottom: 15%;
+    margin-left: 0;
+  }
+
+  .bd-hero-word {
+    top: var(--nav-h);
+    bottom: 15%;
+    left: 2vw;
+    right: auto;
+    align-items: center;
+    justify-content: flex-start;
+    font-size: 28vw;
+  }
+
+  .bd-hero-inner {
+    display: flex;
+    align-items: center;
+    min-height: var(--hero-h);
+    padding-block: var(--nav-h) calc(var(--hero-h) * 0.15);
+  }
+}
+
+/* Layar sangat lebar: lebar mobil terhenti di 860 px, jadi jangkarnya
+   dipindah ke tepi blok supaya tetap keluar dari tepi kiri blok */
+@media (min-width: 1700px) {
+  .bd-hero-car {
+    right: auto;
+    left: calc(52% - 100px);
+  }
+}

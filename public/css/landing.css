@@ -1,0 +1,247 @@
+/* ==========================================================================
+   Banua Drive - landing.css
+   Bootstrap 5.3 dimuat lebih dulu. File ini hanya menimpa warna, huruf,
+   jarak, dan komponen berkelas bd-. Token mengikuti DESIGN.md bagian 2.
+   ========================================================================== */
+
+:root {
+  /* Warna */
+  --white: #ffffff;
+  --bg-soft: #f8fafc;
+  --teal-700: #0f4c5c;
+  --teal-900: #0b3640;
+  --teal-50: #e6f1f3;
+  --amber-500: #f59e0b;
+  --amber-600: #d97706;
+  --text: #334155;
+  --muted: #64748b;
+  --border: #e2e8f0;
+
+  /* Huruf */
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  /* Ukuran huruf: naik halus dari lebar 360 px ke 1280 px */
+  --fs-h1: clamp(2.25rem, 1.663rem + 2.609vw, 3.75rem);
+  /* 36 -> 60 px */
+  --fs-h2: clamp(1.75rem, 1.457rem + 1.304vw, 2.5rem);
+  /* 28 -> 40 px */
+  --fs-h3: clamp(1.125rem, 1.076rem + 0.217vw, 1.25rem);
+  /* 18 -> 20 px */
+  --fs-body: clamp(1rem, 0.976rem + 0.109vw, 1.0625rem);
+  /* 16 -> 17 px */
+  --fs-small: 0.875rem;
+  /* 14 px */
+
+  /* Skala jarak */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  --section-y: var(--space-8);
+  /* 64 px di HP, 96 px di desktop */
+  --container-x: 40px;
+  /* total gutter: 20 px per sisi di HP */
+
+  /* Sudut */
+  --radius-card: 16px;
+  --radius-img: 12px;
+  --radius-pill: 999px;
+
+  /* Bayangan */
+  --shadow-card: 0 8px 24px rgba(15, 76, 92, 0.08);
+  --shadow-hover: 0 16px 40px rgba(15, 76, 92, 0.16);
+
+  /* Gerak */
+  --ease-in: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Timpa variabel Bootstrap */
+  --bs-primary: var(--teal-700);
+  --bs-primary-rgb: 15, 76, 92;
+  --bs-body-color: var(--text);
+  --bs-body-color-rgb: 51, 65, 85;
+  --bs-body-bg: var(--white);
+  --bs-body-font-family: var(--font-sans);
+  --bs-body-font-size: var(--fs-body);
+  --bs-body-line-height: 1.6;
+  --bs-border-color: var(--border);
+  --bs-heading-color: var(--teal-700);
+  --bs-secondary-color: var(--muted);
+  --bs-link-color: var(--teal-700);
+  --bs-link-hover-color: var(--teal-900);
+}
+
+@media (min-width: 992px) {
+  :root {
+    --section-y: var(--space-9);
+    --container-x: 64px;
+    /* 32 px per sisi di desktop */
+  }
+}
+
+/* ---------- Dasar ---------- */
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-sans);
+  line-height: 1.15;
+}
+
+h1 {
+  font-size: var(--fs-h1);
+  font-weight: 800;
+}
+
+h2 {
+  font-size: var(--fs-h2);
+  font-weight: 700;
+}
+
+h3 {
+  font-size: var(--fs-h3);
+  font-weight: 700;
+}
+
+small,
+.small {
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+
+/* Lebar isi maksimal 1200 px, jarak tepi 20 px (HP) dan 32 px (desktop) */
+.container {
+  --bs-gutter-x: var(--container-x);
+  max-width: 1200px;
+}
+
+/* ---------- Section ---------- */
+
+.bd-section {
+  padding-block: var(--section-y);
+}
+
+.bd-section--soft {
+  background-color: var(--bg-soft);
+}
+
+.bd-section--teal {
+  background-color: var(--teal-700);
+  color: var(--white);
+  --bs-heading-color: var(--white);
+}
+
+section[id] {
+  scroll-margin-top: 80px;
+}
+
+/* Judul section dengan garis aksen amber 64 x 4 px */
+.bd-section-title {
+  margin-bottom: var(--space-7);
+}
+
+.bd-section-title::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 4px;
+  margin-top: var(--space-3);
+  border-radius: 2px;
+  background-color: var(--amber-500);
+}
+
+.bd-section-title.text-center::after {
+  margin-inline: auto;
+}
+
+/* ---------- Tombol (dipasang bersama .btn) ---------- */
+
+.bd-btn-primary,
+.bd-btn-outline {
+  --bs-btn-border-width: 2px;
+  --bs-btn-border-radius: var(--radius-pill);
+  --bs-btn-padding-x: var(--space-5);
+  --bs-btn-font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  transition: transform 200ms ease-out;
+}
+
+.bd-btn-primary:hover,
+.bd-btn-outline:hover {
+  transform: translateY(-2px);
+}
+
+/* Teks teal-900 tebal di atas amber (putih di atas amber kurang terbaca) */
+.bd-btn-primary {
+  --bs-btn-color: var(--teal-900);
+  --bs-btn-bg: var(--amber-500);
+  --bs-btn-border-color: var(--amber-500);
+  --bs-btn-hover-color: var(--teal-900);
+  --bs-btn-hover-bg: var(--amber-600);
+  --bs-btn-hover-border-color: var(--amber-600);
+  --bs-btn-active-color: var(--teal-900);
+  --bs-btn-active-bg: var(--amber-600);
+  --bs-btn-active-border-color: var(--amber-600);
+  --bs-btn-focus-shadow-rgb: 245, 158, 11;
+}
+
+.bd-btn-outline {
+  --bs-btn-color: var(--teal-700);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--teal-700);
+  --bs-btn-hover-color: var(--teal-700);
+  --bs-btn-hover-bg: var(--teal-50);
+  --bs-btn-hover-border-color: var(--teal-700);
+  --bs-btn-active-color: var(--teal-700);
+  --bs-btn-active-bg: var(--teal-50);
+  --bs-btn-active-border-color: var(--teal-700);
+  --bs-btn-focus-shadow-rgb: 15, 76, 92;
+}
+
+/* ---------- Kartu (dipasang bersama .card) ---------- */
+
+.bd-card {
+  --bs-card-bg: var(--white);
+  --bs-card-border-color: var(--border);
+  --bs-card-border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* ---------- Chip (dipasang bersama .badge .rounded-pill) ---------- */
+
+.bd-chip {
+  --bs-badge-color: var(--teal-700);
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  background-color: var(--teal-50);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1;
+}

@@ -1433,3 +1433,193 @@ section[id] {
     transform: none !important;
   }
 }
+
+/* ==========================================================================
+   Syarat Sewa (DESIGN.md bagian 5 dan 6)
+   Tiap baris ([data-anim]) masuk dari kiri bergantian lewat --i; centangnya
+   tergambar sesudah barisnya muncul (stroke-dashoffset).
+   ========================================================================== */
+
+.bd-syarat-intro {
+  max-width: 36ch;
+  margin: 0;
+}
+
+.bd-syarat-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bd-syarat-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-soft);
+  font-weight: 500;
+}
+
+/* Centang teal di lingkaran */
+.bd-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: var(--teal-50);
+  color: var(--teal-700);
+}
+
+.bd-check path {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.02;
+  transition: stroke-dashoffset 500ms var(--ease-in);
+}
+
+[data-anim].is-visible .bd-check path {
+  stroke-dashoffset: 0;
+  transition-delay: calc(350ms + var(--i, 0) * var(--stagger));
+}
+
+.no-js .bd-check path {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bd-check path {
+    stroke-dashoffset: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   Kontak dan footer (DESIGN.md bagian 5 dan 6)
+   Teks putih di atas --teal-700. Peta memudar dan membesar 98% ke 100%.
+   Pin alamat jatuh dan memantul sekali.
+   ========================================================================== */
+
+[data-anim="scale-soft"] {
+  transform: scale(0.98);
+}
+
+.bd-contact {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.bd-contact li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.bd-contact a {
+  color: var(--white);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bd-contact a:hover {
+  color: var(--amber-500);
+}
+
+.bd-contact-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.12);
+  color: var(--white);
+}
+
+/* Pin: tersembunyi sampai daftarnya terlihat, lalu jatuh dan memantul sekali */
+.bd-pin {
+  opacity: 0;
+}
+
+[data-anim].is-visible .bd-pin {
+  opacity: 1;
+  animation: bd-pin-drop 800ms var(--ease-in) calc(300ms + var(--i, 0) * var(--stagger)) backwards;
+}
+
+@keyframes bd-pin-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(-8px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.no-js .bd-pin {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bd-pin {
+    opacity: 1 !important;
+  }
+}
+
+.bd-map {
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-card);
+  background-color: var(--teal-900);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+}
+
+@media (min-width: 992px) {
+  .bd-map {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+.bd-map iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Baris bawah: logo dan hak cipta */
+.bd-footer-bar {
+  padding-block: var(--space-5);
+  background-color: var(--teal-900);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Tombol WhatsApp melayang jangan menutup hak cipta di HP */
+@media (max-width: 767.98px) {
+  .bd-footer-bar {
+    padding-bottom: calc(var(--space-5) + 64px);
+  }
+}
+
+.bd-foot-logo {
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--white);
+}
+
+.bd-foot-logo strong {
+  font-weight: 800;
+}

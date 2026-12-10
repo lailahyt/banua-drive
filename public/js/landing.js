@@ -1,6 +1,5 @@
 // Banua Drive - landing.js (tanpa library)
 // Langkah berikutnya menambah modul sendiri di bawah ini:
-// langkah 5: paralaks hero
 // langkah 7: hitung harga (data-count)
 // langkah 8: garis rute (getTotalLength)
 
@@ -166,4 +165,60 @@
       toggler.setAttribute('aria-label', 'Buka menu');
     });
   }
+})();
+
+// ---------- Paralaks hero ----------
+// Mobil bergeser turun pelan saat halaman di-scroll, maksimal 40 px. Hanya di
+// layar 992 px ke atas, dibatasi requestAnimationFrame, dan mati bila pengguna
+// memilih "kurangi gerakan". Transform dipasang di .bd-hero-car; gerak masuk dan
+// naik-turun ada di pembungkus dalamnya, jadi tidak saling menimpa.
+(function () {
+  'use strict';
+
+  var hero = document.getElementById('beranda');
+  var car = hero && hero.querySelector('.bd-hero-car');
+  if (!car) return;
+
+  var MAX_SHIFT = 40; // px
+  var MAX_RANGE = 400; // jarak scroll (px) sampai pergeseran penuh
+  var desktop = window.matchMedia('(min-width: 992px)');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var ticking = false;
+  var active = false;
+
+  function update() {
+    ticking = false;
+    var range = Math.min(hero.offsetHeight || MAX_RANGE, MAX_RANGE);
+    var p = Math.min(Math.max(window.scrollY / range, 0), 1);
+    car.style.transform = 'translate3d(0,' + (p * MAX_SHIFT).toFixed(2) + 'px,0)';
+  }
+
+  function onScroll() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }
+  }
+
+  function sync() {
+    var on = desktop.matches && !reduced.matches;
+    if (on === active) return;
+    active = on;
+    if (on) {
+      window.addEventListener('scroll', onScroll, { passive: true });
+      update();
+    } else {
+      window.removeEventListener('scroll', onScroll);
+      car.style.transform = '';
+    }
+  }
+
+  [desktop, reduced].forEach(function (mq) {
+    if (mq.addEventListener) {
+      mq.addEventListener('change', sync);
+    } else if (mq.addListener) {
+      mq.addListener(sync); // Safari lama
+    }
+  });
+  sync();
 })();

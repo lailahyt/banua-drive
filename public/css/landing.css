@@ -676,18 +676,25 @@ section[id] {
   height: auto;
 }
 
-/* Bayangan elips lembut di bawah roda */
+/* Bayangan elips di bawah roda. Pusatnya sedikit di atas tepi bawah gambar,
+   jadi dasar roda masuk ke dalam elips (mobil menapak, tidak melayang).
+   Warnanya gelap-transparan agar terlihat di atas teal maupun putih. */
 .bd-hero-shadow {
   position: absolute;
   z-index: -1;
-  left: 6%;
-  right: 6%;
-  bottom: -4%;
+  left: 4%;
+  right: 4%;
+  bottom: -3%;
   height: 8%;
   min-height: 12px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(11, 54, 64, 0.45), rgba(11, 54, 64, 0));
-  filter: blur(6px);
+  background: radial-gradient(
+    closest-side,
+    rgba(2, 12, 16, 0.6) 0%,
+    rgba(2, 12, 16, 0.3) 55%,
+    rgba(2, 12, 16, 0) 100%
+  );
+  filter: blur(4px);
 }
 
 /* Teks dan tombol */
@@ -706,6 +713,7 @@ section[id] {
 
 .bd-hero-title {
   margin: var(--space-4) 0 var(--space-3);
+  font-size: clamp(2.25rem, 4.5vw, 3.75rem); /* 36 px di HP, maksimal 60 px */
 }
 
 .bd-hero-sub {
@@ -736,13 +744,16 @@ section[id] {
     height: 85%;
   }
 
-  /* Mobil: lebar 58% layar (maks 860 px), bawah sejajar bawah blok (100% - 85%),
-     bagian kiri keluar dari tepi kiri blok (blok mulai di 52%) */
+  /* Mobil: lebar 58% layar (maks 860 px), bagian kiri keluar dari tepi kiri
+     blok (blok mulai di 52%). Dasar blok ada di 85% tinggi hero (bawah 15%);
+     mobil diturunkan sedikit (--car-sink) supaya roda berdiri di lantai putih
+     di bawah blok, tempat bayangannya jatuh, bukan menggantung di tepi blok. */
   .bd-hero-car {
     --car-w: min(58vw, 860px);
+    --car-sink: clamp(12px, 1.6vw, 28px);
     position: absolute;
     right: 2%;
-    bottom: 15%;
+    bottom: calc(15% - var(--car-sink));
     margin-left: 0;
   }
 
@@ -770,5 +781,233 @@ section[id] {
   .bd-hero-car {
     right: auto;
     left: calc(52% - 100px);
+  }
+}
+
+/* ==========================================================================
+   Hero - motion (DESIGN.md bagian 6). Hanya transform dan opacity.
+   Waktu dihitung dari saat gambar mobil siap (kelas .is-ready, lihat inline
+   script di partial). Tanpa JavaScript animasi langsung berjalan.
+   Mode "fill backwards": sebelum mulai elemen tampil di keadaan awal, sesudah
+   selesai elemen kembali ke gayanya sendiri (jadi hover tombol tetap bekerja).
+   Tidak ada layout yang berubah: semua elemen sudah punya ukuran akhirnya.
+
+   Urutan (ms):   0 blok teal      250 BANUA       450 mobil masuk
+                  520 garis        700 badge       800+ H1 per kata
+                  850 bayangan    1050 mobil melambung
+                 1200 sub-judul   1350 tombol      1550 info
+                 1600 naik-turun mobil (berulang)
+   ========================================================================== */
+
+/* Sebelum gambar siap, semua animasi hero ditahan di keadaan awalnya */
+.js .bd-hero:not(.is-ready) *,
+.js .bd-hero:not(.is-ready) *::before,
+.js .bd-hero:not(.is-ready) *::after {
+  animation-play-state: paused;
+}
+
+/* 1) Blok teal meluncur dari kanan */
+.bd-hero-block {
+  animation: bd-hero-block-in 600ms var(--ease-in) backwards;
+}
+
+@keyframes bd-hero-block-in {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+/* 2) Huruf BANUA memudar masuk */
+.bd-hero-word {
+  animation: bd-hero-fade 700ms ease-out 250ms backwards;
+}
+
+@keyframes bd-hero-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 3) Mobil meluncur dari kanan, melewati titik akhir sedikit lalu kembali */
+.bd-hero-car-slide {
+  position: relative;
+  animation: bd-hero-car-in 900ms var(--ease-in) 450ms backwards;
+}
+
+@keyframes bd-hero-car-in {
+  0% {
+    opacity: 0;
+    transform: translateX(115%);
+  }
+  12% {
+    opacity: 1;
+  }
+  62% {
+    transform: translateX(-2.5%);
+    animation-timing-function: ease-in-out;
+  }
+  82% {
+    transform: translateX(1%);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+/* Garis kecepatan tipis mengikuti di belakang mobil (kanan), lalu memudar */
+.bd-hero-lines {
+  position: absolute;
+  left: 96%;
+  top: 0;
+  width: 34%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.bd-hero-lines i {
+  position: absolute;
+  left: 0;
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background-color: rgba(255, 255, 255, 0.8);
+  opacity: 0; /* hanya terlihat saat animasi berjalan */
+  transform-origin: left center;
+  animation: bd-hero-streak 700ms ease-out backwards;
+}
+
+.bd-hero-lines i:nth-child(1) {
+  top: 52%;
+  width: 70%;
+  animation-delay: 520ms;
+}
+
+.bd-hero-lines i:nth-child(2) {
+  top: 62%;
+  width: 100%;
+  animation-delay: 580ms;
+}
+
+.bd-hero-lines i:nth-child(3) {
+  top: 72%;
+  width: 55%;
+  animation-delay: 640ms;
+}
+
+.bd-hero-lines i:nth-child(4) {
+  top: 82%;
+  width: 80%;
+  animation-delay: 700ms;
+}
+
+@keyframes bd-hero-streak {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+/* Setelah mobil berhenti: melambung sekali, lalu naik-turun pelan (±4 px, 6 detik).
+   Dua animasi di satu elemen: yang kedua tanpa fill-mode, jadi baru menimpa
+   setelah jedanya habis. */
+.bd-hero-car-body {
+  animation:
+    bd-hero-car-hop 450ms ease-out 1050ms backwards,
+    bd-hero-car-bob 6s ease-in-out 1600ms infinite;
+}
+
+@keyframes bd-hero-car-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-7px);
+  }
+  65% {
+    transform: translateY(2px);
+  }
+}
+
+@keyframes bd-hero-car-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-4px);
+  }
+  75% {
+    transform: translateY(4px);
+  }
+}
+
+/* 4) Bayangan di bawah roda melebar dari kecil ke ukuran penuh */
+.bd-hero-shadow {
+  animation: bd-hero-shadow-in 600ms ease-out 850ms backwards;
+}
+
+@keyframes bd-hero-shadow-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.15);
+  }
+}
+
+/* 5) Teks naik bergantian: badge, tiap kata H1, sub-judul, tombol, info */
+.bd-hero-badge,
+.bd-hero-title .bd-word,
+.bd-hero-sub,
+.bd-hero-actions .btn,
+.bd-hero-info {
+  animation: bd-hero-rise 600ms var(--ease-in) backwards;
+}
+
+@keyframes bd-hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+.bd-hero-badge {
+  animation-delay: 700ms;
+}
+
+.bd-hero-title .bd-word {
+  display: inline-block;
+  animation-delay: calc(800ms + var(--w, 0) * 50ms);
+}
+
+.bd-hero-sub {
+  animation-delay: 1200ms;
+}
+
+.bd-hero-actions .btn:nth-child(1) {
+  animation-delay: 1350ms;
+}
+
+.bd-hero-actions .btn:nth-child(2) {
+  animation-delay: 1430ms;
+}
+
+.bd-hero-info {
+  animation-delay: 1550ms;
+}
+
+/* Paralaks scroll (desktop): pergeseran diatur landing.js lewat style.transform
+   pada .bd-hero-car. will-change hanya dipasang di lebar tempat paralaks aktif. */
+@media (min-width: 992px) {
+  .bd-hero-car {
+    will-change: transform;
   }
 }

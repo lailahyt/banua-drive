@@ -1,7 +1,7 @@
 // Banua Drive - landing.js (tanpa library)
 // Langkah berikutnya menambah modul sendiri di bawah ini:
 // langkah 7: hitung harga (data-count) - sudah ada, lihat "Hitung harga" di bawah
-// langkah 8: garis rute (getTotalLength)
+// langkah 8: garis rute (getTotalLength) - sudah ada, lihat "Garis rute" di bawah
 
 // ---------- Reveal: elemen [data-anim] muncul saat masuk layar ----------
 // Kelas is-visible DITAMBAH saat elemen masuk dan DILEPAS saat keluar layar,
@@ -316,6 +316,70 @@
     if (e.matches) {
       observer.disconnect();
       els.forEach(reset);
+    }
+  }
+  if (reduced.addEventListener) {
+    reduced.addEventListener('change', onReducedChange);
+  } else if (reduced.addListener) {
+    reduced.addListener(onReducedChange); // Safari lama
+  }
+})();
+
+// ---------- Garis rute (Paket Wisata) ----------
+// 1) Panjang tiap path maskernya dihitung (getTotalLength) dan dipasang sebagai --len,
+//    supaya stroke-dashoffset tepat dari "tertutup" sampai "terbuka".
+// 2) Kelas is-drawn DITAMBAH saat bagian rute masuk layar dan DILEPAS saat benar-benar
+//    keluar, jadi garis tergambar lagi ketika scroll naik-turun.
+(function () {
+  'use strict';
+
+  var routes = Array.prototype.slice.call(document.querySelectorAll('[data-route]'));
+  if (!routes.length) return;
+
+  routes.forEach(function (route) {
+    Array.prototype.forEach.call(route.querySelectorAll('.bd-route-mask'), function (p) {
+      try {
+        if (p.getTotalLength) {
+          p.style.setProperty('--len', String(Math.ceil(p.getTotalLength()) + 2));
+        }
+      } catch (e) {
+        // Biarkan nilai bawaan di CSS
+      }
+    });
+  });
+
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function showAll() {
+    routes.forEach(function (r) {
+      r.classList.add('is-drawn');
+    });
+  }
+
+  if (reduced.matches || !('IntersectionObserver' in window)) {
+    showAll();
+    return;
+  }
+
+  // Bagian ini tinggi di HP, jadi dipicu saat bagian atasnya masuk 75% layar bagian atas,
+  // bukan lewat persentase luas yang terlihat.
+  var observer = new IntersectionObserver(
+    function (entries) {
+      entries.forEach(function (entry) {
+        entry.target.classList.toggle('is-drawn', entry.isIntersecting);
+      });
+    },
+    { rootMargin: '0px 0px -25% 0px', threshold: 0 }
+  );
+
+  routes.forEach(function (r) {
+    observer.observe(r);
+  });
+
+  function onReducedChange(e) {
+    if (e.matches) {
+      observer.disconnect();
+      showAll();
     }
   }
   if (reduced.addEventListener) {

@@ -1257,3 +1257,179 @@ section[id] {
     filter: drop-shadow(0 8px 10px rgba(15, 76, 92, 0.15));
   }
 }
+
+/* ==========================================================================
+   Paket Wisata - 3 kartu dan garis rute (DESIGN.md bagian 5 dan 6)
+   Desktop (992 px ke atas): garis rute putus-putus di atas kartu (SVG).
+   HP dan tablet: garis vertikal di sisi kiri dengan pin di tiap kartu.
+   Garis tergambar saat .bd-route diberi kelas is-drawn oleh landing.js.
+   ========================================================================== */
+
+.bd-route {
+  position: relative;
+}
+
+/* ---------- Kartu ---------- */
+
+.bd-trip {
+  overflow: hidden;
+  transition: box-shadow 200ms ease-out;
+}
+
+.bd-trip:hover {
+  box-shadow: var(--shadow-hover);
+}
+
+/* Gambar mengisi rasio 4:3; tirai (clip-reveal) ada di pembungkus ini */
+.bd-trip-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 500ms var(--ease-in);
+}
+
+.bd-trip:hover .bd-trip-img {
+  transform: scale(1.05);
+}
+
+.bd-trip-body {
+  padding: var(--space-5);
+}
+
+.bd-trip-title {
+  margin: 0 0 var(--space-2);
+}
+
+.bd-trip-text {
+  margin: 0 0 var(--space-5);
+}
+
+/* ---------- Garis rute: HP dan tablet (vertikal) ---------- */
+
+.bd-route-map {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  .bd-route {
+    padding-left: 36px;
+  }
+
+  /* Garis putus-putus vertikal, tumbuh dari atas ke bawah */
+  .bd-route::before {
+    content: "";
+    position: absolute;
+    top: 28px;
+    bottom: 28px;
+    left: 11px;
+    width: 2px;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(15, 76, 92, 0.55) 0 6px,
+      transparent 6px 14px
+    );
+    transform: scaleY(0);
+    transform-origin: top center;
+    transition: transform 1400ms var(--ease-in);
+  }
+
+  .bd-route.is-drawn::before {
+    transform: scaleY(1);
+  }
+
+  .bd-route-item {
+    position: relative;
+  }
+
+  /* Pin amber di sisi kiri tiap kartu, muncul saat garis lewat */
+  .bd-route-pin {
+    position: absolute;
+    top: 28px;
+    left: -31px;
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--bg-soft);
+    border-radius: 50%;
+    background-color: var(--amber-500);
+    box-sizing: content-box;
+    transform: scale(0);
+    transition: transform 400ms var(--ease-in) var(--d, 0ms);
+  }
+
+  .bd-route.is-drawn .bd-route-pin {
+    transform: scale(1);
+  }
+}
+
+/* ---------- Garis rute: desktop (SVG melengkung) ---------- */
+
+@media (min-width: 992px) {
+  .bd-route-map {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: var(--space-4);
+    color: rgba(15, 76, 92, 0.55);
+    overflow: visible;
+  }
+
+  .bd-route-pin {
+    display: none;
+  }
+
+  /* Maskernya tergambar (stroke-dashoffset); garis putus-putus hanya terlihat di dalamnya.
+     --len diisi landing.js dari getTotalLength(). */
+  .bd-route-mask {
+    stroke-dasharray: var(--len, 1200);
+    stroke-dashoffset: var(--len, 1200);
+    transition: stroke-dashoffset 1600ms var(--ease-in);
+  }
+
+  .bd-route.is-drawn .bd-route-mask {
+    stroke-dashoffset: 0;
+  }
+
+  /* Titik amber muncul membesar saat garis sampai ke kartunya */
+  .bd-route-dot {
+    fill: var(--amber-500);
+    stroke: var(--bg-soft);
+    stroke-width: 4;
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(0);
+    transition: transform 400ms var(--ease-in) var(--d, 0ms);
+  }
+
+  .bd-route.is-drawn .bd-route-dot {
+    transform: scale(1);
+  }
+}
+
+/* Tanpa JavaScript atau dengan kurangi gerakan: garis dan titik langsung utuh */
+.no-js .bd-route::before {
+  transform: none;
+}
+
+.no-js .bd-route-mask {
+  stroke-dashoffset: 0;
+}
+
+.no-js .bd-route-pin,
+.no-js .bd-route-dot {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bd-route::before {
+    transform: none !important;
+  }
+
+  .bd-route-mask {
+    stroke-dashoffset: 0 !important;
+  }
+
+  .bd-route-pin,
+  .bd-route-dot {
+    transform: none !important;
+  }
+}

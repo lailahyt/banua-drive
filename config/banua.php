@@ -119,12 +119,12 @@ return [
     'keunggulan' => [
         [
             'judul' => 'Unit Bersih & Wangi',
-            'teks' => 'Setiap unit disterilkan sebelum serah terima, jadi nyaman dipakai sejak menit pertama.',
+            'teks' => 'Disterilkan sebelum serah terima.',
             'ikon' => 'sparkle',
         ],
         [
             'judul' => 'Antar-Jemput Bandara Gratis',
-            'teks' => 'Unit siap menunggu di Bandara Syamsudin Noor saat Anda mendarat.',
+            'teks' => 'Unit siap menunggu di Bandara Syamsudin Noor.',
             'ikon' => 'plane',
         ],
         [
@@ -134,7 +134,7 @@ return [
         ],
         [
             'judul' => 'Layanan Darurat 24/7',
-            'teks' => 'Bantuan teknis di sepanjang rute Kalimantan Selatan.',
+            'teks' => 'Bantuan teknis di rute Kalimantan Selatan.',
             'ikon' => 'lifebuoy',
         ],
     ],

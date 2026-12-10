@@ -151,6 +151,7 @@ section[id] {
 /* Judul section dengan garis aksen amber 64 x 4 px */
 .bd-section-title {
   margin-bottom: var(--space-7);
+  text-wrap: balance; /* judul yang pecah baris tidak menyisakan satu kata sendirian */
 }
 
 .bd-section-title::after {
@@ -664,6 +665,12 @@ section[id] {
 
 .bd-hero-car {
   --car-w: min(110%, 760px);
+  /* Ukuran gambar mobil. Ganti keduanya bila PNG hero diganti:
+     --car-ratio  = tinggi / lebar gambar (756 / 1344)
+     --wheel-gap  = jarak dasar roda ke tepi bawah gambar, sebagai pecahan tinggi
+                    gambar ((756 - 677) / 756; 677 = piksel terbawah yang tidak transparan) */
+  --car-ratio: 0.5625;
+  --wheel-gap: 0.104;
   position: relative;
   z-index: 2;
   width: var(--car-w);
@@ -676,15 +683,16 @@ section[id] {
   height: auto;
 }
 
-/* Bayangan elips di bawah roda. Pusatnya sedikit di atas tepi bawah gambar,
-   jadi dasar roda masuk ke dalam elips (mobil menapak, tidak melayang).
-   Warnanya gelap-transparan agar terlihat di atas teal maupun putih. */
+/* Bayangan elips di bawah roda. Pusatnya tepat di dasar roda (--wheel-gap dari
+   tepi bawah gambar; tinggi elips 8%, jadi tepi bawahnya di gap - 4%), sehingga
+   mobil menapak dan tidak melayang. Warnanya gelap-transparan agar terlihat di
+   atas teal maupun putih. */
 .bd-hero-shadow {
   position: absolute;
   z-index: -1;
   left: 4%;
   right: 4%;
-  bottom: -3%;
+  bottom: calc(var(--wheel-gap) * 100% - 4%);
   height: 8%;
   min-height: 12px;
   border-radius: 50%;
@@ -746,14 +754,15 @@ section[id] {
 
   /* Mobil: lebar 58% layar (maks 860 px), bagian kiri keluar dari tepi kiri
      blok (blok mulai di 52%). Dasar blok ada di 85% tinggi hero (bawah 15%);
-     mobil diturunkan sedikit (--car-sink) supaya roda berdiri di lantai putih
-     di bawah blok, tempat bayangannya jatuh, bukan menggantung di tepi blok. */
+     dasar RODA (bukan tepi bawah gambar, yang punya ruang transparan) berada
+     --car-sink di bawah dasar blok, supaya roda berdiri di lantai putih tempat
+     bayangannya jatuh, bukan menggantung di tepi blok. */
   .bd-hero-car {
     --car-w: min(58vw, 860px);
     --car-sink: clamp(12px, 1.6vw, 28px);
     position: absolute;
     right: 2%;
-    bottom: calc(15% - var(--car-sink));
+    bottom: calc(15% - var(--car-sink) - var(--car-w) * var(--car-ratio) * var(--wheel-gap));
     margin-left: 0;
   }
 
@@ -1009,5 +1018,138 @@ section[id] {
 @media (min-width: 992px) {
   .bd-hero-car {
     will-change: transform;
+  }
+}
+
+/* ==========================================================================
+   Pembatas gelombang - DESIGN.md bagian 5 dan 6
+   Dua jalur gelombang tipis --teal-50 berlawanan arah (sungai). Latar dua nada
+   (putih -> --bg-soft) supaya gelombang menyambung ke section di bawahnya.
+   Satu putaran 12 detik, hanya transform. Satu putaran menggeser tepat satu
+   periode gelombang (480 px, sekitar 40 px/detik) sehingga gerak pelan dan
+   ujungnya menyambung mulus. SVG selebar 7680 px (16 periode) dan berukuran
+   tetap (bukan %), jadi panjang gelombang sama di semua layar.
+   ========================================================================== */
+
+.bd-wave {
+  position: relative;
+  height: 40px;
+  overflow: hidden;
+  line-height: 0;
+}
+
+@media (min-width: 992px) {
+  .bd-wave {
+    height: 56px;
+  }
+}
+
+.bd-wave--ke-soft {
+  background: linear-gradient(to bottom, var(--white) 50%, var(--bg-soft) 50%);
+}
+
+.bd-wave--ke-putih {
+  background: linear-gradient(to bottom, var(--bg-soft) 50%, var(--white) 50%);
+}
+
+.bd-wave-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 7680px;
+  max-width: none;
+  height: 100%;
+  animation: bd-wave-flow 12s linear infinite;
+  will-change: transform;
+}
+
+.bd-wave-track--balik {
+  animation-direction: reverse;
+}
+
+@keyframes bd-wave-flow {
+  to {
+    transform: translate3d(-480px, 0, 0); /* tepat satu periode gelombang */
+  }
+}
+
+.bd-wave-line {
+  fill: none;
+  stroke: var(--teal-50);
+  stroke-width: 6px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.bd-wave-line--2 {
+  stroke-width: 4px;
+  opacity: 0.7;
+}
+
+/* ==========================================================================
+   Keunggulan - 4 kartu (DESIGN.md bagian 5 dan 6)
+   Kolom ([data-anim]) naik bergantian lewat --i. Hover dipasang di kartu di
+   dalamnya, supaya transform hover tidak bentrok dengan transform animasi masuk.
+   ========================================================================== */
+
+.bd-feature {
+  transition:
+    transform 200ms ease-out,
+    box-shadow 200ms ease-out;
+}
+
+.bd-feature:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+
+.bd-feature .card-body {
+  padding: var(--space-5);
+}
+
+/* Ikon garis 24 px di lingkaran --teal-50 48 px */
+.bd-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--space-4);
+  border-radius: 50%;
+  background-color: var(--teal-50);
+  color: var(--teal-700);
+}
+
+.bd-feature-title {
+  margin: 0 0 var(--space-2);
+}
+
+.bd-feature-text {
+  margin: 0;
+}
+
+/* Garis ikon tergambar saat kolomnya terlihat (stroke-dashoffset).
+   pathLength="1" menyamakan panjang semua path. Pola "1 2" dan offset 1.02
+   menyembunyikan garis sepenuhnya; offset 1 pas akan menyisakan titik bulat
+   di ujung path karena stroke-linecap: round. */
+.bd-icon path {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.02;
+  transition: stroke-dashoffset 800ms var(--ease-in);
+}
+
+[data-anim].is-visible .bd-icon path {
+  stroke-dashoffset: 0;
+  transition-delay: calc(300ms + var(--i, 0) * var(--stagger) + var(--p, 0) * 90ms);
+}
+
+/* Tanpa JavaScript atau dengan kurangi gerakan: ikon langsung utuh */
+.no-js .bd-icon path {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bd-icon path {
+    stroke-dashoffset: 0 !important;
   }
 }

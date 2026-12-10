@@ -1,6 +1,6 @@
 // Banua Drive - landing.js (tanpa library)
 // Langkah berikutnya menambah modul sendiri di bawah ini:
-// langkah 7: hitung harga (data-count)
+// langkah 7: hitung harga (data-count) - sudah ada, lihat "Hitung harga" di bawah
 // langkah 8: garis rute (getTotalLength)
 
 // ---------- Reveal: elemen [data-anim] muncul saat masuk layar ----------
@@ -221,4 +221,106 @@
     }
   });
   sync();
+})();
+
+// ---------- Hitung harga (Armada) ----------
+// Angka harga naik dari 0 ke nilai aslinya (800 ms) setiap kali kartu masuk layar.
+// Isi HTML awal sudah harga akhir, jadi tanpa JavaScript atau dengan "kurangi gerakan"
+// angka tetap benar. Saat keluar layar angka dikembalikan ke harga akhir.
+(function () {
+  'use strict';
+
+  var els = Array.prototype.slice.call(document.querySelectorAll('[data-count]'));
+  if (!els.length || !('IntersectionObserver' in window)) return;
+
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduced.matches) return;
+
+  var DURATION = 800; // ms
+  var SHOW_AT = 0.6; // harga terlihat 60% sebelum mulai berhitung
+
+  function format(n) {
+    return 'Rp' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function target(el) {
+    return Number(el.getAttribute('data-count')) || 0;
+  }
+
+  function stop(el) {
+    if (el._raf) {
+      window.cancelAnimationFrame(el._raf);
+      el._raf = 0;
+    }
+  }
+
+  function reset(el) {
+    stop(el);
+    el._on = false;
+    el.textContent = format(target(el));
+  }
+
+  function run(el) {
+    stop(el);
+    var end = target(el);
+    if (!end || reduced.matches) return;
+
+    // Kunci lebar sekali (saat isinya masih harga akhir) supaya "/ hari" tidak bergeser.
+    if (!el._w) {
+      el._w = el.offsetWidth;
+      el.style.minWidth = el._w + 'px';
+    }
+
+    var start = null;
+    el.textContent = format(0);
+
+    function step(now) {
+      if (start === null) start = now;
+      var p = Math.min((now - start) / DURATION, 1);
+      var eased = 1 - Math.pow(1 - p, 3); // melambat di akhir
+      el.textContent = format(end * eased);
+      if (p < 1) {
+        el._raf = window.requestAnimationFrame(step);
+      } else {
+        el._raf = 0;
+        el.textContent = format(end);
+      }
+    }
+
+    el._raf = window.requestAnimationFrame(step);
+  }
+
+  var observer = new IntersectionObserver(
+    function (entries) {
+      entries.forEach(function (entry) {
+        var el = entry.target;
+        if (entry.intersectionRatio >= SHOW_AT - 0.01) {
+          if (!el._on) {
+            el._on = true;
+            run(el);
+          }
+        } else if (!entry.isIntersecting) {
+          reset(el);
+        }
+      });
+    },
+    { threshold: [0, SHOW_AT] }
+  );
+
+  els.forEach(function (el) {
+    observer.observe(el);
+  });
+
+  // Pengguna menyalakan "kurangi gerakan" saat halaman terbuka: kembalikan semua ke harga akhir.
+  function onReducedChange(e) {
+    if (e.matches) {
+      observer.disconnect();
+      els.forEach(reset);
+    }
+  }
+  if (reduced.addEventListener) {
+    reduced.addEventListener('change', onReducedChange);
+  } else if (reduced.addListener) {
+    reduced.addListener(onReducedChange); // Safari lama
+  }
 })();

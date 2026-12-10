@@ -1153,3 +1153,107 @@ section[id] {
     stroke-dashoffset: 0 !important;
   }
 }
+
+/* ==========================================================================
+   Armada - grid kartu mobil (DESIGN.md bagian 5 dan 6)
+   Kolom ([data-anim]) naik bergantian lewat --i. Mobil meluncur dari kiri di
+   pembungkus .bd-car-slide; hover (maju 8 px, membesar 3%, bayangan melebar)
+   dipasang di gambarnya, supaya tidak bentrok dengan transform animasi masuk.
+   ========================================================================== */
+
+.bd-car {
+  overflow: hidden;
+  transition: box-shadow 200ms ease-out;
+}
+
+.bd-car:hover {
+  box-shadow: var(--shadow-hover);
+}
+
+/* Area gambar: latar --bg-soft, mobil di tengah */
+.bd-car-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  background-color: var(--bg-soft);
+  aspect-ratio: 4 / 3;
+}
+
+.bd-car-slide {
+  display: block;
+  width: 100%;
+}
+
+.bd-car-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  /* Bayangan mengikuti bentuk mobil */
+  filter: drop-shadow(0 8px 10px rgba(15, 76, 92, 0.15));
+  transition:
+    transform 300ms var(--ease-in),
+    filter 300ms var(--ease-in);
+}
+
+.bd-car:hover .bd-car-img {
+  transform: translateX(8px) scale(1.03);
+  filter: drop-shadow(0 16px 18px rgba(15, 76, 92, 0.25));
+}
+
+.bd-car-body {
+  padding: var(--space-5);
+}
+
+.bd-car-name {
+  margin: 0 0 var(--space-3);
+}
+
+.bd-car-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.bd-price-label {
+  display: block;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.bd-price-value {
+  display: inline-block;
+  font-size: clamp(1.5rem, 1.4rem + 0.5vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--teal-700);
+  font-variant-numeric: tabular-nums;
+}
+
+.bd-price-unit {
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.bd-price-driver {
+  margin: var(--space-1) 0 var(--space-5);
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+/* Perangkat sentuh tidak punya hover: jangan biarkan efek hover tertinggal */
+@media (hover: none) {
+  .bd-car:hover {
+    box-shadow: var(--shadow-card);
+  }
+
+  .bd-car:hover .bd-car-img {
+    transform: none;
+    filter: drop-shadow(0 8px 10px rgba(15, 76, 92, 0.15));
+  }
+}

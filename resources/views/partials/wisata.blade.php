@@ -33,7 +33,7 @@
                             <article class="card bd-card bd-trip h-100">
                                 {{-- Tirai terbuka dari kiri ke kanan, bergantian. Zoom hover ada di gambar. --}}
                                 <div class="bd-trip-media ratio ratio-4x3" data-anim="clip-reveal" style="--i: {{ $i }}">
-                                    <img class="bd-trip-img" src="{{ asset($w['gambar']) }}" alt="{{ $w['judul'] }}"
+                                    <img class="bd-trip-img" src="{{ asset($w['gambar']) }}" alt=""
                                         width="800" height="600" loading="lazy">
                                 </div>
 

@@ -17,7 +17,7 @@
                 <span class="bd-hero-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
                 <span class="bd-hero-shadow" aria-hidden="true"></span>
                 <div class="bd-hero-car-body">
-                    <img src="{{ asset('images/hero-car.png') }}"
+                    <img src="{{ asset('images/hero-car.webp') }}"
                         alt="Mobil rental {{ config('banua.nama') }} tampak depan serong" width="1344" height="756"
                         fetchpriority="high" decoding="async">
                 </div>

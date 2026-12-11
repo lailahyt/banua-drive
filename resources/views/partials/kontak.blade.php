@@ -8,7 +8,7 @@
 <footer class="bd-footer">
     <section id="kontak" class="bd-section bd-section--teal" aria-labelledby="kontak-title">
         <div class="container">
-            <div class="row g-5 align-items-center">
+            <div class="row gy-5 gx-lg-5 align-items-center">
                 <div class="col-12 col-lg-5">
                     <h2 class="bd-section-title" id="kontak-title" data-anim="fade-up">Kontak Kami</h2>
 

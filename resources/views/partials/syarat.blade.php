@@ -2,7 +2,7 @@
 
 <section id="syarat" class="bd-section" aria-labelledby="syarat-title">
     <div class="container">
-        <div class="row g-5 align-items-center">
+        <div class="row gy-5 gx-lg-5 align-items-center">
             <div class="col-12 col-lg-6">
                 <h2 class="bd-section-title" id="syarat-title" data-anim="fade-up">Syarat Sewa</h2>
                 <p class="bd-syarat-intro" data-anim="fade-up" style="--i: 1">

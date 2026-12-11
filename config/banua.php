@@ -14,8 +14,11 @@ return [
 
     'slogan' => 'Sewa Mobil di Kota Seribu Sungai',
 
+    // Dipakai di meta description dan pratinjau saat dibagikan (usahakan di bawah 160 karakter)
+    'deskripsi' => 'Sewa mobil lepas kunci atau dengan driver di Banjarmasin dan Banjarbaru. Lihat armada, harga, dan syarat sewa, lalu pesan lewat WhatsApp.',
+
     // Format internasional tanpa tanda + (dipakai di https://wa.me/<nomor>)
-    'wa_nomor' => '6281234567890',
+    'wa_nomor' => '6281256758467',
 
     'jam_buka' => '07.00-21.00',
 
@@ -31,7 +34,7 @@ return [
             'bbm' => 'Bensin',
             'harga_lepas_kunci' => 300000,
             'harga_driver' => 500000,
-            'gambar' => 'images/cars/brio.png',
+            'gambar' => 'images/cars/brio.webp',
         ],
         [
             'slug' => 'avanza',
@@ -41,7 +44,7 @@ return [
             'bbm' => 'Bensin',
             'harga_lepas_kunci' => 350000,
             'harga_driver' => 550000,
-            'gambar' => 'images/cars/avanza.png',
+            'gambar' => 'images/cars/avanza.webp',
         ],
         [
             'slug' => 'veloz',
@@ -51,7 +54,7 @@ return [
             'bbm' => 'Bensin',
             'harga_lepas_kunci' => 450000,
             'harga_driver' => 650000,
-            'gambar' => 'images/cars/veloz.png',
+            'gambar' => 'images/cars/veloz.webp',
         ],
         [
             'slug' => 'innova-reborn',
@@ -61,7 +64,7 @@ return [
             'bbm' => 'Diesel',
             'harga_lepas_kunci' => 650000,
             'harga_driver' => 900000,
-            'gambar' => 'images/cars/innova-reborn.png',
+            'gambar' => 'images/cars/innova-reborn.webp',
         ],
         [
             'slug' => 'fortuner',
@@ -71,7 +74,7 @@ return [
             'bbm' => 'Diesel',
             'harga_lepas_kunci' => 900000,
             'harga_driver' => 1200000,
-            'gambar' => 'images/cars/fortuner.png',
+            'gambar' => 'images/cars/fortuner.webp',
         ],
         [
             'slug' => 'hiace',
@@ -81,7 +84,7 @@ return [
             'bbm' => 'Diesel',
             'harga_lepas_kunci' => 1100000,
             'harga_driver' => 1500000,
-            'gambar' => 'images/cars/hiace.png',
+            'gambar' => 'images/cars/hiace.webp',
         ],
     ],
 
@@ -91,19 +94,19 @@ return [
             'slug' => 'pasar-terapung',
             'judul' => 'Susur Sungai & Pasar Terapung Lok Baintan',
             'keterangan' => 'Paket fullday city tour menyusuri sungai sampai ke pasar terapung.',
-            'gambar' => 'images/wisata/pasar-terapung.jpg',
+            'gambar' => 'images/wisata/pasar-terapung.webp',
         ],
         [
             'slug' => 'martapura',
-            'judul' => 'Belanja Permata Martapura & Kiram Park',
-            'keterangan' => 'Rute Banjarbaru - Kab. Banjar: berburu permata lalu santai di taman.',
-            'gambar' => 'images/wisata/martapura.jpg',
+            'judul' => 'Wisata Kiram Park, Karang Intan',
+            'keterangan' => 'Santai di taman perbukitan Desa Kiram: gazebo kayu, kolam kecil, dan pemandangan pegunungan.',
+            'gambar' => 'images/wisata/martapura.webp',
         ],
         [
             'slug' => 'loksado',
             'judul' => 'Trip Alam Loksado & Bukit Matang Kaladan',
             'keterangan' => 'Rekomendasi armada SUV/4x4 untuk jalur pegunungan dan alam terbuka.',
-            'gambar' => 'images/wisata/loksado.jpg',
+            'gambar' => 'images/wisata/loksado.webp',
         ],
     ],
 

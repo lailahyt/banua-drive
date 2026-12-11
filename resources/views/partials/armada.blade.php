@@ -11,7 +11,7 @@
                     <article class="card bd-card bd-car h-100">
                         <div class="bd-car-media">
                             <span class="bd-car-slide" data-anim="fade-left" style="--i: {{ ($i % 3) + 1 }}">
-                                <img class="bd-car-img" src="{{ asset($m['gambar']) }}" alt="{{ $m['nama'] }}"
+                                <img class="bd-car-img" src="{{ asset($m['gambar']) }}" alt=""
                                     width="800" height="600" loading="lazy">
                             </span>
                         </div>

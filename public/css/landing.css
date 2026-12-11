@@ -1522,6 +1522,9 @@ section[id] {
 }
 
 .bd-contact a {
+  display: inline-block;
+  padding-block: 12px; /* area ketuk minimal 44 px */
+  margin-block: -12px;
   color: var(--white);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1622,4 +1625,53 @@ section[id] {
 
 .bd-foot-logo strong {
   font-weight: 800;
+}
+
+
+/* ==========================================================================
+   Aksesibilitas (langkah 10)
+   Cincin fokus terlihat di semua tautan dan tombol, tautan lompat ke konten,
+   dan garis rute sejajar dengan tengah tiap kartu.
+   ========================================================================== */
+
+/* "html" di depan menaikkan kekhususan supaya menang atas gaya fokus bawaan Bootstrap
+   (.nav-link:focus-visible, .btn:focus-visible) yang mematikan outline. */
+html :is(a, button, .btn):focus-visible {
+  outline: 3px solid var(--amber-600);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* Di latar teal, amber yang lebih terang agar kontras */
+html .bd-section--teal :is(a, button, .btn):focus-visible,
+html .bd-footer-bar :is(a, button):focus-visible,
+html .bd-wa-float:focus-visible {
+  outline-color: var(--amber-500);
+}
+
+/* Konten utama menerima fokus dari tautan lompat tanpa garis di sekelilingnya */
+main:focus {
+  outline: none;
+}
+
+.bd-skip:focus {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 2000;
+  padding: var(--space-3) var(--space-5);
+  border-radius: 999px;
+  background-color: var(--amber-500);
+  color: var(--teal-900);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Garis rute selebar baris kartu (gutter 24 px), sehingga titik tepat di atas tengah tiap kartu */
+@media (min-width: 992px) {
+  .bd-route-map {
+    width: calc(100% + 24px);
+    max-width: none;
+    margin-left: -12px;
+  }
 }
